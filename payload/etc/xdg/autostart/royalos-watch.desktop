@@ -1,0 +1,5 @@
+[Desktop Entry]
+Type=Application
+Name=RoyalOS Session Watcher
+Exec=python3 /usr/lib/royalos/royalos_watch.py
+X-GNOME-Autostart-enabled=true

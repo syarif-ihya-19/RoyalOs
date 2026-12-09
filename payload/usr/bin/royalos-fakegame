@@ -1,0 +1,21 @@
+#!/usr/bin/env python3
+# Game tiruan untuk demo: beban CPU + penghitung "FPS". Dikenali RoyalOS sebagai game.
+import multiprocessing as mp, os, time
+
+def burn(q):
+    n, t = 0, time.time()
+    while True:
+        for _ in range(20000):
+            pass
+        n += 1
+        if time.time() - t >= 1:
+            q.put(n); n, t = 0, time.time()
+
+if __name__ == "__main__":
+    print("=== RoyalOS Demo Game (royalos-fakegame) ===\nAngka 'FPS' akan turun saat RoyalOS membatasi performa.\nCtrl+C untuk berhenti.\n")
+    q = mp.Queue(); w = os.cpu_count() or 1
+    for _ in range(w):
+        mp.Process(target=burn, args=(q,), daemon=True).start()
+    while True:
+        total = sum(q.get() for _ in range(w))
+        print(f"FPS (simulasi): {total}", flush=True)

@@ -1,0 +1,11 @@
+[Unit]
+Description=RoyalOS daemon (poker hand + pembatas performa game)
+After=multi-user.target
+
+[Service]
+ExecStart=/usr/bin/python3 /usr/lib/royalos/royalosd.py
+Restart=always
+RestartSec=1
+
+[Install]
+WantedBy=multi-user.target

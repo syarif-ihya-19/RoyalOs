@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=RoyalOS Demo Game
+Comment=Game tiruan untuk menguji pembatas performa
+Exec=royalos-fakegame
+Terminal=true
+Categories=Game;
