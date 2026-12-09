@@ -1,0 +1,45 @@
+name: Build RoyalOS ISO
+
+on:
+  workflow_dispatch:   # dijalankan manual lewat tombol "Run workflow"
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 150
+    steps:
+      - name: Ambil kode
+        uses: actions/checkout@v4
+
+      - name: Bebaskan ruang disk runner
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc \
+                      /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+          df -h /
+
+      - name: Unduh Xubuntu 22.04.5 (ISO dasar)
+        run: |
+          mkdir -p "$HOME/iso" && cd "$HOME/iso"
+          for u in \
+            https://cdimage.ubuntu.com/xubuntu/releases/22.04.5/release/xubuntu-22.04.5-desktop-amd64.iso \
+            https://cdimage.ubuntu.com/xubuntu/releases/22.04/release/xubuntu-22.04.5-desktop-amd64.iso \
+            https://mirrors.mit.edu/ubuntu-cdimage/xubuntu/releases/22.04.5/release/xubuntu-22.04.5-desktop-amd64.iso ; do
+            echo "Mencoba $u"
+            wget -q -O xubuntu.iso "$u" && break || rm -f xubuntu.iso
+          done
+          ls -lh xubuntu.iso
+          test "$(stat -c%s xubuntu.iso)" -gt 2500000000
+
+      - name: Build RoyalOS.iso
+        run: |
+          chmod +x build/*.sh
+          sudo ./build/remaster.sh "$HOME/iso/xubuntu.iso" "$HOME/RoyalOS.iso"
+          ls -lh "$HOME/RoyalOS.iso"
+
+      - name: Unggah hasil
+        uses: actions/upload-artifact@v4
+        with:
+          name: RoyalOS-iso
+          path: ~/RoyalOS.iso
+          compression-level: 0
+          retention-days: 7
